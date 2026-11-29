@@ -3,7 +3,7 @@
 Less clicking at vendors and NPCs: water and reagents topped up, guild repairs paid and NPC
 chat skipped, each one a switch.
 
-For WoW Forever.
+For WoW Forever. Overlaps Leatrix Plus: keep each tweak on in only one of them.
 
 ![A vendor beside your backpack: before, the backpack still holds 4 Morning Glory Dew;
 with Meio QoL it holds 20 the moment the vendor opens, and chat says "restocked 16 Morning
@@ -48,7 +48,7 @@ Works on its own or beside FlareUI: where FlareUI has the same tweak switched on
 and one line at login says so. `/qol takeover` hands them to Meio QoL, `/qol flare` gives
 them back.
 
-Settings: Esc > Options > AddOns > MeioQoL, or `/qol`.
+Settings: Esc > Options > AddOns > MeioQoL, or `/qol`. New extras start off.
 
 - `/qol help`: every command and what's on
 - `/qol gossip on|off`, `services`, `taxi`, `accept`, `turnin`, `repair`, `guildrepair`,
