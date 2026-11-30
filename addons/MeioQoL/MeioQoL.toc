@@ -4,7 +4,7 @@
 ## Category: Meio
 ## IconTexture: Interface\Icons\INV_Misc_Gear_01
 ## AddonCompartmentFunc: MeioQoL_OnAddonCompartmentClick
-## Version: 1.1.0
+## Version: 1.2.0
 ## Author: MeioNeiz
 ## X-Website: https://github.com/MeioNeiz/MeioQoL
 ## X-License: MIT
@@ -29,4 +29,5 @@ LowSupply.lua
 Invites.lua
 Camera.lua
 FishSound.lua
+Thunder.lua
 Settings.lua

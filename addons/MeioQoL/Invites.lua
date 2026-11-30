@@ -1,5 +1,6 @@
 -- Group invites: optional auto-decline (with a whisper the player writes), friends and guild
--- let through, and a line on the invite pop-up with what we know of the inviter.
+-- let through or joined at once, invites for whoever whispers a word, and a line on the
+-- invite pop-up with what we know of the inviter.
 -- What the client tells us: PARTY_INVITE_REQUEST gives name, role flags and the inviter's
 -- GUID. The GUID gives race and class (once cached); level and zone only come from the
 -- friends list, Battle.net, the guild roster, a unit we can see or the last /who.
@@ -192,7 +193,6 @@ end
 local function Decline(name)
     DeclineGroup()
     StaticPopup_Hide("PARTY_INVITE")
-    -- Blizzard may show the pop-up after us on this same event
     C_Timer.After(0, function() StaticPopup_Hide("PARTY_INVITE") end)
     Whisper(name)
     local msg = ("declined %s's group invite"):format(Short(name))
@@ -203,9 +203,32 @@ local function Decline(name)
     ns.Say(msg)
 end
 
+local function HidePopup()
+    StaticPopup_Hide("PARTY_INVITE")
+    -- Blizzard may show the pop-up after us on this same event
+    C_Timer.After(0, function() StaticPopup_Hide("PARTY_INVITE") end)
+end
+
+-- "friend" or "guild" when this invite is joined at once, else nil
+local function AutoJoin(name, guid)
+    if not ns.db.inviteAccept then return end
+    if WillAcceptInviteRemoveQueues and WillAcceptInviteRemoveQueues() then return end
+    if Friend(name, guid) then return "friend" end
+    if GuildMember(name, guid) then return "guild" end
+end
+
 ns.On("PARTY_INVITE_REQUEST", function(name, tank, healer, damage, _, _, _, guid)
     if not Known(name) or name == "" then return end
     if not Known(guid) then guid = nil end
+    local why = AutoJoin(name, guid)
+    if why then
+        current = nil
+        AcceptGroup()
+        HidePopup()
+        ns.Say(("joined %s's group (%s)"):format(Short(name), why == "friend" and "friend"
+            or "guild member"))
+        return
+    end
     if ns.db.inviteDecline and not LetThrough(name, guid, tank, healer, damage) then
         current = nil
         Decline(name)
@@ -218,6 +241,47 @@ end)
 ns.On("CHAT_MSG_WHISPER_INFORM", function(_, target)
     if Known(target) then asked[Key(target)] = GetTime() end
 end)
+
+-- why we can't invite now, or nil
+local function CantInvite()
+    if IsInRaid() then
+        if not (UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")) then
+            return "you are not the raid leader or an assistant"
+        end
+        if GetNumGroupMembers() >= 40 then return "the raid is full" end
+    elseif IsInGroup() then
+        if not UnitIsGroupLeader("player") then return "you don't lead the party" end
+        if GetNumGroupMembers() >= 5 then return "the party is full" end
+    end
+end
+
+ns.On("CHAT_MSG_WHISPER", function(text, sender)
+    if not (ns.db.inviteWhisper and Known(text) and Known(sender)) then return end
+    local word = strtrim(ns.db.inviteWord or ""):lower()
+    if word == "" or strtrim(text):lower() ~= word then return end
+    if Key(sender) == Key(UnitName("player")) then return end
+    local why = CantInvite()
+    if why then
+        ns.Say(("%s whispered \"%s\" but %s"):format(Short(sender), word, why))
+        return
+    end
+    local invite = C_PartyInfo and C_PartyInfo.InviteUnit or InviteUnit
+    invite(sender)
+    ns.Say(("invited %s (whispered \"%s\")"):format(Short(sender), word))
+end)
+
+function ns.SetInviteWord(text)
+    text = strtrim(tostring(text or "")):match("^%S+")
+    if not text then
+        ns.Say(ns.Cmd("/qol inviteword <word>") .. " needs one word (now \"" .. ns.db.inviteWord
+            .. "\")")
+        return
+    end
+    ns.db.inviteWord = text:sub(1, 30)
+    ns.Say(("whispering \"%s\" gets an invite%s"):format(ns.db.inviteWord,
+        ns.db.inviteWhisper and "" or (" once " .. ns.Cmd("/qol whisperinvite on")
+        .. " is on")))
+end
 
 ns.On("PLAYER_LOGIN", function()
     if IsInGuild and IsInGuild() and C_GuildInfo and C_GuildInfo.GuildRoster then
@@ -270,4 +334,34 @@ StaticPopupDialogs.MEIOQOL_INVITE_REASON = {
 
 function ns.EditInviteReason()
     StaticPopup_Show("MEIOQOL_INVITE_REASON")
+end
+
+StaticPopupDialogs.MEIOQOL_INVITE_WORD = {
+    text = "Whoever whispers you this word gets a group invite.",
+    button1 = ACCEPT,
+    button2 = CANCEL,
+    hasEditBox = true,
+    maxLetters = 30,
+    OnShow = function(dialog)
+        local box = dialog.GetEditBox and dialog:GetEditBox() or dialog.editBox
+        box:SetText(ns.db.inviteWord or "")
+        box:HighlightText()
+        box:SetFocus()
+    end,
+    OnAccept = function(dialog)
+        local box = dialog.GetEditBox and dialog:GetEditBox() or dialog.editBox
+        ns.SetInviteWord(box:GetText())
+    end,
+    EditBoxOnEnterPressed = function(box)
+        ns.SetInviteWord(box:GetText())
+        box:GetParent():Hide()
+    end,
+    EditBoxOnEscapePressed = function(box) box:GetParent():Hide() end,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+}
+
+function ns.EditInviteWord()
+    StaticPopup_Show("MEIOQOL_INVITE_WORD")
 end

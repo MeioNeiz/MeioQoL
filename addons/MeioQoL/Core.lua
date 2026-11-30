@@ -1,6 +1,6 @@
 -- Small automations: gossip skip and flight map, quests, resurrection, summons, repair, vendor
--- purchases and restock, faster auto loot, loot confirmations, group invite control, camera
--- and fishing sound. Each feature file registers its own events here.
+-- purchases and restock, faster auto loot, loot confirmations, group invite control, camera,
+-- fishing sound and thunder. Each feature file registers its own events here.
 local ADDON, ns = ...
 
 local PREFIX = "|cffb090ffMeioQoL:|r "
@@ -10,9 +10,10 @@ ns.DEFAULTS = {
     gossip = true, gossipServices = false, res = true, summon = true, guildRepair = true,
     restock = true, bankRestock = true, lowWarn = true, reserve = 1, fastLoot = true,
     inviteInfo = true, inviteDecline = false, inviteFriends = true, inviteReason = "",
+    inviteAccept = false, inviteWhisper = false, inviteWord = "inv",
     taxi = true, questAccept = false, questTurnIn = false, repair = false, bulkBuy = true,
     wideMerchant = true, lootConfirm = false, camera = false, cameraZoom = 2.6,
-    cameraSpeed = 50, fishSound = false,
+    cameraSpeed = 50, fishSound = false, muteThunder = false,
 }
 
 -- our toggle -> FlareUI's tweak doing the same job. Ours waits while FlareUI's is on, so the
@@ -212,6 +213,15 @@ ns.TOGGLES = {
       help = "let invites from friends and guild members through",
       tip = "Invites from your friends (Battle.net too) and guild members still show the "
           .. "pop-up when declining is on." },
+    { key = "inviteAccept", cmd = "autojoin", label = "Join friends, guild",
+      help = "join a group a friend or guild member invites you to",
+      tip = "An invite from a friend (Battle.net too) or guild member is accepted at once, "
+          .. "with a chat line saying whose. Not while you are queued: joining would take "
+          .. "you out of the queue, so the pop-up waits for you." },
+    { key = "inviteWhisper", cmd = "whisperinvite", label = "Invite on whisper",
+      help = "invite whoever whispers you the word below",
+      tip = "Whoever whispers you just the word below (any case) gets a group invite, with "
+          .. "a chat line. Not when your party is full or someone else leads." },
     { key = "camera", cmd = "camera", label = "Farther camera",
       section = "Camera and sound",
       sectionTip = "Blizzard settings the options don't offer, put back as they were when "
@@ -226,6 +236,11 @@ ns.TOGGLES = {
           .. "music and ambience go down and sound effects up, so you hear the bobber "
           .. "splash. Your volumes come back after, at the next login if the game closed "
           .. "meanwhile." },
+    { key = "muteThunder", cmd = "thunder", label = "Mute thunder",
+      help = "mute the thunder of world buffs and lightning storms",
+      tip = "No more thunderclap when a town crier recasts a world buff (Warchief's "
+          .. "Blessing, Might of Stormwind) or lightning strikes from the sky, and no thunder "
+          .. "in lightning storms; the rain still plays. Other sounds are left alone." },
 }
 local byCmd = {}
 for _, t in ipairs(ns.TOGGLES) do byCmd[t.cmd] = t end
@@ -262,6 +277,9 @@ function ns.Help()
         elseif t.key == "inviteDecline" then
             Add("/qol invitereason <text>", "whisper this to whoever you decline, nothing "
                 .. "for no whisper (now " .. ns.InviteReasonState() .. ")")
+        elseif t.key == "inviteWhisper" then
+            Add("/qol inviteword <word>", "the word that gets an invite (now \""
+                .. ns.db.inviteWord .. "\")")
         elseif t.key == "camera" then
             Add("/qol camera <distance> <speed>", "how far (1 to 2.6) and how fast (5 to 50) "
                 .. "(now " .. ns.CameraState() .. ")")
@@ -428,6 +446,8 @@ SlashCmdList.MEIOQOL = function(msg)
         ns.GiveBack()
     elseif cmd == "invitereason" then
         ns.SetInviteReason(rest)
+    elseif cmd == "inviteword" then
+        ns.SetInviteWord(rest)
     elseif cmd == "restock" then
         ns.RestockCommand(rest)
     elseif cmd == "reserve" and tonumber(word) and tonumber(word) >= 0 then

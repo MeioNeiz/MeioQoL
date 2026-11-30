@@ -1,5 +1,16 @@
 # Meio QoL
 
+## 1.2.0
+
+New, all off until you turn them on:
+- Join friends, guild (`/qol autojoin`): a group invite from a friend (Battle.net too) or
+  guild member is accepted at once, with a chat line; not while you are queued
+- Invite on whisper (`/qol whisperinvite`): whoever whispers you just "inv" (any case; change
+  it with `/qol inviteword`) gets a group invite; not when your party is full or someone else
+  leads
+- Mute thunder (`/qol thunder`): no thunderclap when a town crier recasts a world buff or
+  lightning strikes from the sky, and no thunder in lightning storms; the rain still plays
+
 ## 1.1.0
 
 - Group invites: a line above Accept and Decline shows the inviter's level, class and zone.

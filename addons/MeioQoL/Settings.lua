@@ -70,6 +70,10 @@ local function Register()
                 .. "message whispered to whoever's invite is declined, at most once in 5 "
                 .. "minutes each. Empty: no whisper. /qol invitereason <text>"),
                 made.inviteDecline, "inviteDecline")
+        elseif t.key == "inviteWhisper" then
+            Child(Button("Whisper word", "Edit word", ns.EditInviteWord, "The word someone "
+                .. "whispers you to get an invite. /qol inviteword <word>"),
+                made.inviteWhisper, "inviteWhisper")
         elseif t.key == "camera" then
             local function Changed() ns.Changed("camera") end
             Child(Slider("cameraZoom", "Camera distance", 1, 2.6, 0.1,

@@ -39,7 +39,9 @@ one chat line saying who](docs/resurrection.png)
 - **Vendors and travel**: instant flight map, Shift-click buys many at once, a wider vendor
   window
 - Off until you want them: auto repair from your gold, skip bind prompts, farther camera,
-  fishing sounds, auto quest accept and turn-in
+  fishing sounds, auto quest accept and turn-in, join groups from friends and guild at once,
+  invite whoever whispers you "inv", and mute thunder (the thunderclap when a town crier
+  recasts a world buff, and lightning storms)
 
 ![Group invite with a line above Accept and Decline: Level 22 Warrior in
 Westfall](docs/soon.png)
@@ -53,8 +55,9 @@ Settings: Esc > Options > AddOns > MeioQoL, or `/qol`. New extras start off.
 - `/qol help`: every command and what's on
 - `/qol gossip on|off`, `services`, `taxi`, `accept`, `turnin`, `repair`, `guildrepair`,
   `bulk`, `wide`, `restock`, `bank`, `low`, `loot`, `confirm`, `res`, `summon`, `inviter`,
-  `invites`, `friends`, `fishsound`: each feature
+  `invites`, `friends`, `autojoin`, `whisperinvite`, `fishsound`, `thunder`: each feature
 - `/qol invitereason <text>`: whisper this when declining an invite
+- `/qol inviteword <word>`: the whispered word that gets an invite (default "inv")
 - `/qol camera on|off` or `/qol camera <distance> <speed>`: farther camera
 - `/qol takeover`, `/qol flare`: Meio QoL or FlareUI runs the tweaks you both have
 - `/qol restock <item> <n>`: keep n of an item, 0 to stop; `/qol restock` lists them
