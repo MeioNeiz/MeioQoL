@@ -66,6 +66,7 @@ local function Buy()
         end
     end
 
+    if spent > 0 then ns.restocked = { spent = spent, money = GetMoney() } end
     if #bought == 0 and #short == 0 then return end
     local line = #bought > 0 and ("restocked " .. table.concat(bought, ", ") .. " for "
         .. ns.Money(spent)) or "restock"

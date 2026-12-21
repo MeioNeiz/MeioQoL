@@ -26,7 +26,8 @@ local function Checkbox(t)
     end
     local tip = t.tip .. " /qol " .. t.cmd .. " on||off"
     if ns.FLARE[t.key] then
-        tip = tip .. "\n\nWaits while FlareUI's own copy is on: /qol takeover swaps them."
+        tip = tip .. "\n\n" .. (t.flareTip
+            or "Waits while FlareUI's own copy is on: /qol takeover swaps them.")
     end
     return Settings.CreateCheckbox(category, setting, tip)
 end
@@ -86,7 +87,7 @@ local function Register()
         end
     end
     Header("FlareUI", "Where FlareUI has its own copy of one of these, ours waits while "
-        .. "FlareUI's is on.")
+        .. "FlareUI's is on. Auto repair steps in if FlareUI's pays nothing.")
     Button("Use MeioQoL's", "Take over", ns.TakeOver, "Turn off FlareUI's copies of the "
         .. "ones that are on here, so ours do the job. /qol takeover")
     Button("Use FlareUI's", "Give back", ns.GiveBack, "Turn FlareUI's copies back on, as "

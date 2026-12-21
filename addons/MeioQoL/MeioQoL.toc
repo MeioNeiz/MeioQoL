@@ -1,10 +1,10 @@
 ## Interface: 16001
 ## Title: MeioQoL
-## Notes: Skips one-option NPC chat, opens the flight map, can take and hand in quests, repairs, buys many at once, restocks chosen items, loots faster, accepts resurrections and summons out of combat and can decline group invites. /qol
+## Notes: Skips one-option NPC chat, opens the flight map, can take and hand in quests, repairs, buys many at once, restocks chosen items, loots faster, accepts resurrections and summons out of combat, can decline group invites and gives Wowhead links on Ctrl+Alt-click. /qol
 ## Category: Meio
 ## IconTexture: Interface\Icons\INV_Misc_Gear_01
 ## AddonCompartmentFunc: MeioQoL_OnAddonCompartmentClick
-## Version: 1.2.0
+## Version: 1.3.0
 ## Author: MeioNeiz
 ## X-Website: https://github.com/MeioNeiz/MeioQoL
 ## X-License: MIT
@@ -30,4 +30,5 @@ Invites.lua
 Camera.lua
 FishSound.lua
 Thunder.lua
+Wowhead.lua
 Settings.lua

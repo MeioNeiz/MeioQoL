@@ -1,5 +1,17 @@
 # Meio QoL
 
+## 1.3.0
+
+- New, off until you turn it on: Wowhead links. Ctrl+Alt-click an item, spell, buff, NPC,
+  quest or chat link and its Wowhead Forever link opens in a box to copy. `/qol wowhead on`, or
+  the checkbox in Settings
+- Auto repair waits for a repair bill that arrives late, where it used to give up. Still off
+  until you turn it on, still one repair a visit, still skipped with Shift, and a late bill
+  never takes you below your reserve after a restock
+- With FlareUI's auto repair on as well, FlareUI goes first; if it pays nothing, Meio QoL now
+  does, from guild funds first when either addon is set to
+- `/qol repair` says what the repair bill is and whether it was paid
+
 ## 1.2.0
 
 New, all off until you turn them on:

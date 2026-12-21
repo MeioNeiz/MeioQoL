@@ -1,6 +1,7 @@
 -- Small automations: gossip skip and flight map, quests, resurrection, summons, repair, vendor
 -- purchases and restock, faster auto loot, loot confirmations, group invite control, camera,
--- fishing sound and thunder. Each feature file registers its own events here.
+-- fishing sound, thunder and Wowhead links. Each feature file registers its own events
+-- here.
 local ADDON, ns = ...
 
 local PREFIX = "|cffb090ffMeioQoL:|r "
@@ -13,7 +14,7 @@ ns.DEFAULTS = {
     inviteAccept = false, inviteWhisper = false, inviteWord = "inv",
     taxi = true, questAccept = false, questTurnIn = false, repair = false, bulkBuy = true,
     wideMerchant = true, lootConfirm = false, camera = false, cameraZoom = 2.6,
-    cameraSpeed = 50, fishSound = false, muteThunder = false,
+    cameraSpeed = 50, fishSound = false, muteThunder = false, wowhead = false,
 }
 
 -- our toggle -> FlareUI's tweak doing the same job. Ours waits while FlareUI's is on, so the
@@ -138,6 +139,8 @@ ns.TOGGLES = {
     { key = "repair", cmd = "repair", label = "Auto repair", section = "Vendors",
       sectionTip = "Repair, buy and restock at vendors. Hold Shift as you open a vendor to "
           .. "skip the automatic ones.",
+      flareTip = "FlareUI's own copy goes first when it is on; if it pays nothing, ours "
+          .. "does: /qol takeover leaves it all to ours.",
       help = "repair from your own gold at vendors that repair",
       tip = "At a vendor that repairs, your gear is repaired from your gold, with a chat "
           .. "line for the cost (guild funds first when Guild repair is on). Off "
@@ -222,6 +225,14 @@ ns.TOGGLES = {
       help = "invite whoever whispers you the word below",
       tip = "Whoever whispers you just the word below (any case) gets a group invite, with "
           .. "a chat line. Not when your party is full or someone else leads." },
+    { key = "wowhead", cmd = "wowhead", label = "Wowhead links", section = "Links",
+      sectionTip = "Wowhead Forever pages for what you see in game.",
+      help = "Ctrl+Alt-click an item, spell, NPC or quest for its Wowhead link",
+      tip = "Ctrl+Alt-click an item, spell, buff, NPC, object, quest, achievement, mount "
+          .. "or chat link for its Wowhead Forever link in a box: Ctrl+C to copy, then paste "
+          .. "in your browser. Works on the game's own tooltips and most addons'. On action bars and in the "
+          .. "spellbook the click still casts, and on a vendor's buyback item it still buys "
+          .. "it back." },
     { key = "camera", cmd = "camera", label = "Farther camera",
       section = "Camera and sound",
       sectionTip = "Blizzard settings the options don't offer, put back as they were when "
@@ -247,7 +258,9 @@ for _, t in ipairs(ns.TOGGLES) do byCmd[t.cmd] = t end
 
 function ns.State(key)
     local s = ns.db[key] and ns.ON or ns.OFF
-    if ns.db[key] and ns.FlareOwns(key) then s = s .. ", waiting while FlareUI's is on" end
+    if ns.db[key] and ns.FlareOwns(key) then
+        s = s .. (key == "repair" and ", after FlareUI's" or ", waiting while FlareUI's is on")
+    end
     return s
 end
 
@@ -271,7 +284,9 @@ function ns.Help()
             Add("/qol restock", "list the items kept topped up")
         end
         Add("/qol " .. t.cmd .. " on||off", t.help .. " (now " .. ns.State(t.key) .. ")")
-        if t.key == "lowWarn" then
+        if t.key == "repair" then
+            Add("/qol repair", "check the vendor, repair bill and payment status")
+        elseif t.key == "lowWarn" then
             Add("/qol reserve <gold>", "restocking never takes your gold below this (now "
                 .. ns.Money(ns.db.reserve * 10000) .. ")")
         elseif t.key == "inviteDecline" then
@@ -416,7 +431,9 @@ ns.On("PLAYER_LOGIN", function()
     local keys = Waiting()
     if #keys > 0 then
         ns.Say("FlareUI's " .. Names(keys) .. (#keys == 1 and " is" or " are") .. " on, so "
-            .. "ours wait: " .. ns.Cmd("/qol takeover") .. " swaps them")
+            .. "ours wait" .. (ns.db.repair and ns.FlareOwns("repair")
+                and " (repair steps in if FlareUI's pays nothing)" or "") .. ": "
+            .. ns.Cmd("/qol takeover") .. " swaps them")
     end
 end)
 
@@ -438,6 +455,8 @@ SlashCmdList.MEIOQOL = function(msg)
         ns.Help()
     elseif t and (word == "on" or word == "off") then
         ns.SetToggle(t, word == "on")
+    elseif cmd == "repair" and word == "" then
+        ns.RepairStatus()
     elseif cmd == "camera" and CameraCommand(word) then
         return
     elseif cmd == "takeover" then
