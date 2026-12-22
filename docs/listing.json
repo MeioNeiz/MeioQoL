@@ -1,6 +1,6 @@
 {
   "title": "Meio QoL",
-  "summary": "Restocks water and reagents, pays repairs from the guild bank, skips NPC chat.",
+  "summary": "Auto repairs from the guild bank, restocks water and reagents, skips NPC chat.",
   "cfCategory": "Miscellaneous",
   "cfExtra": [
     "Bags & Inventory"
